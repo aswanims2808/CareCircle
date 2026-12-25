@@ -6,11 +6,12 @@ import {
   UserCheck,
   HandHeart,
   Home,
+  Users,
 } from 'lucide-react';
 import { useCareCircle } from '../context/CareCircleContext';
-import type { TextSize } from '../types';
+import type { TextSize, UserRole } from '../types';
 
-export type AppPage = 'landing' | 'senior' | 'request' | 'volunteer';
+export type AppPage = 'landing' | 'senior' | 'request' | 'volunteer' | 'family';
 
 interface HeaderProps {
   currentPage: AppPage;
@@ -33,9 +34,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     { value: 'xlarge', label: 'Extra large text size', short: 'A++' },
   ];
 
-  const handleRoleSwitch = (newRole: 'senior' | 'volunteer') => {
+  const handleRoleSwitch = (newRole: UserRole) => {
     setRole(newRole);
-    onNavigate(newRole === 'senior' ? 'senior' : 'volunteer');
+    onNavigate(newRole);
   };
 
   return (
@@ -171,6 +172,26 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           >
             <UserCheck className="w-5 h-5" aria-hidden="true" />
             Senior / Family
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleRoleSwitch('family')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-base touch-target gentle-transition cursor-pointer border-2"
+            style={{
+              backgroundColor:
+                role === 'family' && currentPage !== 'landing'
+                  ? 'var(--accent-primary)'
+                  : 'var(--bg-card)',
+              color:
+                role === 'family' && currentPage !== 'landing'
+                  ? '#FFFFFF'
+                  : 'var(--text-primary)',
+              borderColor: 'var(--accent-primary)',
+            }}
+          >
+            <Users className="w-5 h-5" aria-hidden="true" />
+            Family View
           </button>
 
           <button

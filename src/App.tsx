@@ -5,6 +5,7 @@ import { LandingPage } from './pages/LandingPage';
 import { SeniorDashboard } from './pages/SeniorDashboard';
 import { RequestHelpWizard } from './pages/RequestHelpWizard';
 import { VolunteerDashboard } from './pages/VolunteerDashboard';
+import { FamilyDashboard } from './pages/FamilyDashboard';
 
 const CareCircleAppShell: React.FC = () => {
   const { setRole, resetDemoData } = useCareCircle();
@@ -48,6 +49,7 @@ const CareCircleAppShell: React.FC = () => {
           />
         )}
         {page === 'volunteer' && <VolunteerDashboard />}
+        {page === 'family' && <FamilyDashboard />}
       </main>
 
       <footer

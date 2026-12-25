@@ -1,4 +1,4 @@
-export type UserRole = 'senior' | 'volunteer';
+export type UserRole = 'senior' | 'volunteer' | 'family';
 
 export type TextSize = 'normal' | 'large' | 'xlarge';
 
@@ -15,6 +15,7 @@ export type RequestStatus =
   | 'Open'
   | 'Accepted'
   | 'On the Way'
+  | 'In Progress'
   | 'Completed';
 
 export interface VolunteerProfile {
@@ -31,6 +32,7 @@ export interface VolunteerProfile {
   bio: string;
   services: ServiceCategory[];
   availability: string[];
+  badges: string[];
 }
 
 export interface SeniorProfile {
@@ -58,8 +60,11 @@ export interface HelpRequest {
   status: RequestStatus;
   volunteerId?: string;
   createdAt: string;
+  checkInCode?: string;
   checkedInAt?: string;
   checkedOutAt?: string;
+  completedAt?: string;
+  postVisitSummary?: string;
 }
 
 export interface ChatMessage {

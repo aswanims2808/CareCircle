@@ -34,7 +34,11 @@ interface CareCircleContextValue {
     >
   ) => HelpRequest;
   acceptRequest: (requestId: string) => void;
-  updateRequestStatus: (requestId: string, status: RequestStatus) => void;
+  updateRequestStatus: (
+    requestId: string,
+    status: RequestStatus,
+    postVisitSummary?: string
+  ) => void;
   messages: ChatMessage[];
   sendMessage: (requestId: string, text: string) => void;
   resetDemoData: () => void;
@@ -145,20 +149,34 @@ export const CareCircleProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const acceptRequest = (requestId: string) => {
+    const code = Math.floor(1000 + Math.random() * 9000).toString();
     setRequests((prev) =>
       prev.map((r) =>
         r.id === requestId
-          ? { ...r, status: 'Accepted', volunteerId: currentVolunteer.id }
+          ? {
+              ...r,
+              status: 'Accepted',
+              volunteerId: currentVolunteer.id,
+              checkInCode: code,
+            }
           : r
       )
     );
   };
 
-  const updateRequestStatus = (requestId: string, status: RequestStatus) => {
+  const updateRequestStatus = (
+    requestId: string,
+    status: RequestStatus,
+    postVisitSummary?: string
+  ) => {
     const nowTime = new Date().toLocaleTimeString([], {
       hour: 'numeric',
       minute: '2-digit',
     });
+    const nowDateTime = new Date().toLocaleDateString([], {
+      month: 'short',
+      day: 'numeric',
+    }) + `, ${nowTime}`;
     setRequests((prev) =>
       prev.map((r) => {
         if (r.id !== requestId) return r;
@@ -166,9 +184,15 @@ export const CareCircleProvider: React.FC<{ children: React.ReactNode }> = ({
           ...r,
           status,
           checkedInAt:
-            status === 'On the Way' && !r.checkedInAt ? nowTime : r.checkedInAt,
-          checkedOutAt:
-            status === 'Completed' ? nowTime : r.checkedOutAt,
+            status === 'In Progress' && !r.checkedInAt
+              ? nowTime
+              : r.checkedInAt,
+          checkedOutAt: status === 'Completed' ? nowTime : r.checkedOutAt,
+          completedAt: status === 'Completed' ? nowDateTime : r.completedAt,
+          postVisitSummary:
+            status === 'Completed' && postVisitSummary
+              ? postVisitSummary
+              : r.postVisitSummary,
         };
       })
     );

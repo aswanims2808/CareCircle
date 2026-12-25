@@ -9,6 +9,8 @@ import {
   Calendar,
   Clock,
   CheckCircle2,
+  KeyRound,
+  ClipboardCheck,
 } from 'lucide-react';
 import { useCareCircle } from '../context/CareCircleContext';
 import { CategoryIcon } from '../components/CategoryIcon';
@@ -16,6 +18,7 @@ import type { HelpRequest } from '../types';
 import { ChatDrawer } from '../components/ChatDrawer';
 import { SOSModal } from '../components/SOSModal';
 import { ReadAloudButton } from '../components/ReadAloudButton';
+import { VolunteerBadges } from '../components/VolunteerBadges';
 
 interface SeniorDashboardProps {
   onNewRequest: () => void;
@@ -147,69 +150,106 @@ export const SeniorDashboard: React.FC<SeniorDashboardProps> = ({
                     />
                   </div>
 
+                  {/* One-Time Visit Check-In Code */}
+                  {req.checkInCode &&
+                    (req.status === 'Accepted' || req.status === 'On the Way') && (
+                      <div
+                        className="rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--accent-primary)',
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <KeyRound
+                            className="w-6 h-6 shrink-0"
+                            style={{ color: 'var(--accent-primary)' }}
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="font-extrabold text-lg">
+                              Visit Check-In Code:{' '}
+                              <span className="tracking-widest">
+                                {req.checkInCode}
+                              </span>
+                            </p>
+                            <p
+                              className="text-sm"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              Share this code when your volunteer arrives
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                   {/* Matched Volunteer Card */}
                   {volunteer ? (
                     <div
-                      className="rounded-2xl border-2 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="rounded-2xl border-2 p-4 sm:p-5 space-y-4"
                       style={{
                         backgroundColor: 'var(--bg-subtle)',
                         borderColor: 'var(--border-color)',
                       }}
                     >
-                      <div className="flex items-center gap-4">
-                        <img
-                          src={volunteer.photoUrl}
-                          alt={volunteer.name}
-                          className="w-16 h-16 rounded-2xl object-cover border-2"
-                          style={{ borderColor: 'var(--accent-primary)' }}
-                        />
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-extrabold text-lg">
-                              {volunteer.name}
-                            </span>
-                            {volunteer.verified && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                                Verified
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={volunteer.photoUrl}
+                            alt={volunteer.name}
+                            className="w-16 h-16 rounded-2xl object-cover border-2"
+                            style={{ borderColor: 'var(--accent-primary)' }}
+                          />
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-extrabold text-lg">
+                                {volunteer.name}
                               </span>
-                            )}
-                          </div>
-                          <div
-                            className="flex items-center gap-3 text-sm font-semibold mt-1"
-                            style={{ color: 'var(--text-secondary)' }}
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              <Star className="w-4 h-4 text-amber-500 fill-amber-500" aria-hidden="true" />
-                              {volunteer.rating} ({volunteer.completedVisits} visits)
-                            </span>
+                              {volunteer.verified && (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                                  Verified
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              className="flex items-center gap-3 text-sm font-semibold mt-1"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                <Star className="w-4 h-4 text-amber-500 fill-amber-500" aria-hidden="true" />
+                                {volunteer.rating} ({volunteer.completedVisits} visits)
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex flex-wrap gap-2.5">
-                        <a
-                          href={`tel:${volunteer.phone}`}
-                          className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border-2 font-bold text-base touch-target"
-                          style={{
-                            backgroundColor: 'var(--bg-card)',
-                            borderColor: 'var(--accent-primary)',
-                            color: 'var(--accent-primary)',
-                          }}
-                        >
-                          <Phone className="w-5 h-5" aria-hidden="true" />
-                          Call
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => setActiveChatRequest(req)}
-                          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-base touch-target cursor-pointer"
-                          style={{ backgroundColor: 'var(--accent-primary)' }}
-                        >
-                          <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                          Message
-                        </button>
+                        <div className="flex flex-wrap gap-2.5">
+                          <a
+                            href={`tel:${volunteer.phone}`}
+                            className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border-2 font-bold text-base touch-target"
+                            style={{
+                              backgroundColor: 'var(--bg-card)',
+                              borderColor: 'var(--accent-primary)',
+                              color: 'var(--accent-primary)',
+                            }}
+                          >
+                            <Phone className="w-5 h-5" aria-hidden="true" />
+                            Call
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setActiveChatRequest(req)}
+                            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-base touch-target cursor-pointer"
+                            style={{ backgroundColor: 'var(--accent-primary)' }}
+                          >
+                            <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                            Message
+                          </button>
+                        </div>
                       </div>
+                      <VolunteerBadges badges={volunteer.badges} />
                     </div>
                   ) : (
                     <div
@@ -264,8 +304,22 @@ export const SeniorDashboard: React.FC<SeniorDashboardProps> = ({
                       className="text-sm mt-1"
                       style={{ color: 'var(--text-secondary)' }}
                     >
-                      {req.date} • Helped by {volunteer?.name ?? 'Volunteer'}
+                      {req.completedAt ?? req.date} • Helped by{' '}
+                      {volunteer?.name ?? 'Volunteer'}
                     </p>
+                    {req.postVisitSummary && (
+                      <p
+                        className="mt-2 text-sm flex items-start gap-1.5"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        <ClipboardCheck
+                          className="w-4 h-4 shrink-0 mt-0.5"
+                          style={{ color: 'var(--accent-primary)' }}
+                          aria-hidden="true"
+                        />
+                        <span>{req.postVisitSummary}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
               );

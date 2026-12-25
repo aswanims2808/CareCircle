@@ -17,6 +17,9 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import type { HelpRequest, ServiceCategory } from '../types';
 import { ChatDrawer } from '../components/ChatDrawer';
 import { ReadAloudButton } from '../components/ReadAloudButton';
+import { VolunteerBadges } from '../components/VolunteerBadges';
+import { OtpCheckInModal } from '../components/OtpCheckInModal';
+import { PostVisitSummaryModal } from '../components/PostVisitSummaryModal';
 
 export const VolunteerDashboard: React.FC = () => {
   const {
@@ -34,6 +37,8 @@ export const VolunteerDashboard: React.FC = () => {
   const [selectedRequest, setSelectedRequest] = useState<HelpRequest | null>(null);
   const [acceptedConfirmation, setAcceptedConfirmation] = useState<string | null>(null);
   const [activeChatRequest, setActiveChatRequest] = useState<HelpRequest | null>(null);
+  const [otpRequest, setOtpRequest] = useState<HelpRequest | null>(null);
+  const [summaryRequest, setSummaryRequest] = useState<HelpRequest | null>(null);
 
   // Profile form state
   const [nameInput, setNameInput] = useState(currentVolunteer.name);
@@ -150,6 +155,9 @@ export const VolunteerDashboard: React.FC = () => {
             <p className="text-base mt-1" style={{ color: 'var(--text-secondary)' }}>
               {currentVolunteer.neighborhood} • Within {currentVolunteer.radiusMiles} miles
             </p>
+            <div className="mt-2">
+              <VolunteerBadges badges={currentVolunteer.badges} />
+            </div>
           </div>
         </div>
 
@@ -505,7 +513,17 @@ export const VolunteerDashboard: React.FC = () => {
                     {req.status === 'On the Way' && (
                       <button
                         type="button"
-                        onClick={() => updateRequestStatus(req.id, 'Completed')}
+                        onClick={() => setOtpRequest(req)}
+                        className="px-5 py-3 rounded-xl text-white font-extrabold text-base touch-target cursor-pointer"
+                        style={{ backgroundColor: 'var(--accent-primary)' }}
+                      >
+                        Enter Visit Code to Start
+                      </button>
+                    )}
+                    {req.status === 'In Progress' && (
+                      <button
+                        type="button"
+                        onClick={() => setSummaryRequest(req)}
                         className="px-5 py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-base touch-target cursor-pointer"
                       >
                         Check Out: Mark Completed
@@ -802,6 +820,22 @@ export const VolunteerDashboard: React.FC = () => {
       <ChatDrawer
         request={activeChatRequest}
         onClose={() => setActiveChatRequest(null)}
+      />
+      <OtpCheckInModal
+        request={otpRequest}
+        onVerify={(id) => {
+          updateRequestStatus(id, 'In Progress');
+          setOtpRequest(null);
+        }}
+        onClose={() => setOtpRequest(null)}
+      />
+      <PostVisitSummaryModal
+        request={summaryRequest}
+        onSubmit={(id, summary) => {
+          updateRequestStatus(id, 'Completed', summary);
+          setSummaryRequest(null);
+        }}
+        onClose={() => setSummaryRequest(null)}
       />
     </div>
   );

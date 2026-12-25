@@ -70,6 +70,7 @@ export const INITIAL_VOLUNTEERS: VolunteerProfile[] = [
     bio: 'Retired school nurse who loves helping neighbors stay independent and connected.',
     services: ['hospital', 'pharmacy', 'companionship'],
     availability: ['Weekday Mornings', 'Weekday Afternoons'],
+    badges: ['Verified ID', 'First Aid Trained', '10+ Visits Completed', 'Top Companion'],
   },
   {
     id: 'vol-2',
@@ -85,6 +86,7 @@ export const INITIAL_VOLUNTEERS: VolunteerProfile[] = [
     bio: 'Local teacher with a roomy SUV. Happy to help with heavy groceries and tech setup.',
     services: ['groceries', 'tech', 'companionship'],
     availability: ['Weekends', 'Weekday Evenings'],
+    badges: ['Verified ID', '10+ Visits Completed', 'Tech Helper'],
   },
 ];
 
@@ -104,6 +106,7 @@ export const INITIAL_REQUESTS: HelpRequest[] = [
     familyContact: 'David Eleanor — (555) 876-5432',
     status: 'Accepted',
     volunteerId: 'vol-1',
+    checkInCode: '4829',
     createdAt: '2026-12-21T14:20:00Z',
   },
   {
@@ -123,6 +126,9 @@ export const INITIAL_REQUESTS: HelpRequest[] = [
     createdAt: '2026-12-18T10:00:00Z',
     checkedInAt: '2:05 PM',
     checkedOutAt: '3:15 PM',
+    completedAt: 'Dec 20, 3:15 PM',
+    postVisitSummary:
+      'Delivered all groceries including milk, apples, and whole wheat bread. Margaret was doing well and everything is put away in the kitchen.',
   },
   {
     id: 'req-103',
