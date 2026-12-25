@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Send, X, MessageCircle } from 'lucide-react';
 import { useCareCircle } from '../context/CareCircleContext';
 import type { HelpRequest } from '../types';
+import { ReadAloudButton } from './ReadAloudButton';
 
 interface ChatDrawerProps {
   request: HelpRequest | null;
@@ -108,18 +109,30 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({ request, onClose }) => {
                     {msg.senderName} • {msg.timestamp}
                   </span>
                   <div
-                    className="max-w-[85%] rounded-2xl px-4 py-3 text-base border-2"
-                    style={{
-                      backgroundColor: isMe
-                        ? 'var(--accent-primary)'
-                        : 'var(--bg-subtle)',
-                      color: isMe ? '#FFFFFF' : 'var(--text-primary)',
-                      borderColor: isMe
-                        ? 'var(--accent-primary)'
-                        : 'var(--border-color)',
-                    }}
+                    className={`flex items-end gap-2 max-w-[90%] ${
+                      isMe ? 'flex-row-reverse' : 'flex-row'
+                    }`}
                   >
-                    {msg.text}
+                    <div
+                      className="rounded-2xl px-4 py-3 text-base border-2"
+                      style={{
+                        backgroundColor: isMe
+                          ? 'var(--accent-primary)'
+                          : 'var(--bg-subtle)',
+                        color: isMe ? '#FFFFFF' : 'var(--text-primary)',
+                        borderColor: isMe
+                          ? 'var(--accent-primary)'
+                          : 'var(--border-color)',
+                      }}
+                    >
+                      {msg.text}
+                    </div>
+                    {!isMe && (
+                      <ReadAloudButton
+                        text={`${msg.senderName} says: ${msg.text}`}
+                        label={`Read message from ${msg.senderName} aloud`}
+                      />
+                    )}
                   </div>
                 </div>
               );

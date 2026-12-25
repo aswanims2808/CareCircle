@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../data/mockData';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { VoiceInput } from '../components/VoiceInput';
 import { useCareCircle } from '../context/CareCircleContext';
 import type { ServiceCategory, UrgencyLevel } from '../types';
 
@@ -244,9 +245,18 @@ export const RequestHelpWizard: React.FC<RequestHelpWizardProps> = ({
             </div>
 
             <div className="mt-6">
-              <label htmlFor="req-title" className="block font-bold mb-2">
-                Short title for your request (optional)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label htmlFor="req-title" className="block font-bold">
+                  Short title for your request (optional)
+                </label>
+                <VoiceInput
+                  onTranscript={(spoken) =>
+                    setTitle((prev) =>
+                      prev.trim() ? `${prev.trim()} ${spoken}` : spoken
+                    )
+                  }
+                />
+              </div>
               <input
                 id="req-title"
                 type="text"
@@ -385,9 +395,18 @@ export const RequestHelpWizard: React.FC<RequestHelpWizardProps> = ({
             </div>
 
             <div>
-              <label htmlFor="req-notes" className="block font-bold mb-2">
-                Special Notes (optional)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label htmlFor="req-notes" className="block font-bold">
+                  Special Notes (optional)
+                </label>
+                <VoiceInput
+                  onTranscript={(spoken) =>
+                    setNotes((prev) =>
+                      prev.trim() ? `${prev.trim()} ${spoken}` : spoken
+                    )
+                  }
+                />
+              </div>
               <textarea
                 id="req-notes"
                 rows={3}

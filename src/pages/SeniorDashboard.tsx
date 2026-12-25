@@ -15,6 +15,7 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import type { HelpRequest } from '../types';
 import { ChatDrawer } from '../components/ChatDrawer';
 import { SOSModal } from '../components/SOSModal';
+import { ReadAloudButton } from '../components/ReadAloudButton';
 
 interface SeniorDashboardProps {
   onNewRequest: () => void;
@@ -140,6 +141,10 @@ export const SeniorDashboard: React.FC<SeniorDashboardProps> = ({
                         </div>
                       </div>
                     </div>
+                    <ReadAloudButton
+                      text={`${req.title}. Scheduled for ${req.date}, ${req.timeWindow}. ${req.notes}`}
+                      label="Read request details aloud"
+                    />
                   </div>
 
                   {/* Matched Volunteer Card */}

@@ -8,12 +8,15 @@ import {
   MessageCircle,
   SlidersHorizontal,
   UserCog,
+  Upload,
+  AlertCircle,
 } from 'lucide-react';
 import { useCareCircle } from '../context/CareCircleContext';
 import { SERVICE_CATEGORIES } from '../data/mockData';
 import { CategoryIcon } from '../components/CategoryIcon';
 import type { HelpRequest, ServiceCategory } from '../types';
 import { ChatDrawer } from '../components/ChatDrawer';
+import { ReadAloudButton } from '../components/ReadAloudButton';
 
 export const VolunteerDashboard: React.FC = () => {
   const {
@@ -33,8 +36,14 @@ export const VolunteerDashboard: React.FC = () => {
   const [activeChatRequest, setActiveChatRequest] = useState<HelpRequest | null>(null);
 
   // Profile form state
+  const [nameInput, setNameInput] = useState(currentVolunteer.name);
+  const [neighborhoodInput, setNeighborhoodInput] = useState(
+    currentVolunteer.neighborhood
+  );
+  const [photoInput, setPhotoInput] = useState(currentVolunteer.photoUrl);
   const [radiusInput, setRadiusInput] = useState(currentVolunteer.radiusMiles);
   const [bioInput, setBioInput] = useState(currentVolunteer.bio);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
 
   const openRequests = requests.filter((r) => {
@@ -56,9 +65,40 @@ export const VolunteerDashboard: React.FC = () => {
     setActiveTab('commitments');
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setProfileError('Please choose an image file (PNG, JPG, or WEBP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setPhotoInput(reader.result);
+        setProfileError(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    setProfileError(null);
+
+    if (!nameInput.trim()) {
+      setProfileError('Please enter your name.');
+      return;
+    }
+    if (!neighborhoodInput.trim()) {
+      setProfileError('Please enter your neighborhood.');
+      return;
+    }
+
     updateVolunteerProfile({
+      name: nameInput.trim(),
+      neighborhood: neighborhoodInput.trim(),
+      photoUrl: photoInput.trim() || currentVolunteer.photoUrl,
       radiusMiles: radiusInput,
       bio: bioInput.trim() || currentVolunteer.bio,
     });
@@ -353,14 +393,20 @@ export const VolunteerDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRequest(req)}
-                    className="w-full py-3.5 px-5 rounded-xl text-white font-extrabold text-base touch-target cursor-pointer"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                  >
-                    View Details &amp; Accept
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <ReadAloudButton
+                      text={`${req.title} for ${req.seniorName} in ${req.neighborhood}. ${req.date}, ${req.timeWindow}. ${req.notes}`}
+                      label="Read request aloud"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRequest(req)}
+                      className="flex-1 py-3.5 px-5 rounded-xl text-white font-extrabold text-base touch-target cursor-pointer"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                    >
+                      View Details &amp; Accept
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -492,8 +538,106 @@ export const VolunteerDashboard: React.FC = () => {
           <div>
             <h2 className="text-2xl font-extrabold">Volunteer Profile &amp; Preferences</h2>
             <p className="text-base mt-1" style={{ color: 'var(--text-secondary)' }}>
-              Update the services you offer and how far you’d like to travel.
+              Update your name, neighborhood, profile picture, and preferences.
             </p>
+          </div>
+
+          {profileError && (
+            <div
+              role="alert"
+              className="p-4 rounded-2xl bg-red-50 border-2 border-red-400 text-red-900 flex items-center gap-3 font-bold"
+            >
+              <AlertCircle className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <span>{profileError}</span>
+            </div>
+          )}
+
+          {/* Profile Picture Upload & Preview */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            <img
+              src={photoInput || currentVolunteer.photoUrl}
+              alt={`${nameInput || currentVolunteer.name} preview`}
+              className="w-20 h-20 rounded-2xl object-cover border-2 shrink-0"
+              style={{ borderColor: 'var(--accent-primary)' }}
+            />
+            <div className="flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-3">
+                <label
+                  htmlFor="vol-photo-upload"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 font-bold text-base touch-target cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--accent-primary)',
+                    color: 'var(--accent-primary)',
+                  }}
+                >
+                  <Upload className="w-5 h-5" aria-hidden="true" />
+                  Upload Photo
+                </label>
+                <input
+                  id="vol-photo-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  className="sr-only"
+                />
+              </div>
+              <div>
+                <label htmlFor="vol-photo-url" className="block text-sm font-bold mb-1">
+                  Or paste an image URL
+                </label>
+                <input
+                  id="vol-photo-url"
+                  type="url"
+                  value={photoInput}
+                  onChange={(e) => setPhotoInput(e.target.value)}
+                  placeholder="https://example.com/photo.jpg"
+                  className="w-full rounded-xl border-2 px-4 py-2.5 text-base touch-target"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-color)',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="vol-name" className="block font-bold mb-2">
+                Full Name
+              </label>
+              <input
+                id="vol-name"
+                type="text"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                placeholder="Your full name"
+                className="w-full rounded-xl border-2 px-4 py-3 text-base touch-target"
+                style={{
+                  backgroundColor: 'var(--bg-card)',
+                  borderColor: 'var(--border-color)',
+                }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="vol-neighborhood" className="block font-bold mb-2">
+                Neighborhood
+              </label>
+              <input
+                id="vol-neighborhood"
+                type="text"
+                value={neighborhoodInput}
+                onChange={(e) => setNeighborhoodInput(e.target.value)}
+                placeholder="e.g. Maple Grove"
+                className="w-full rounded-xl border-2 px-4 py-3 text-base touch-target"
+                style={{
+                  backgroundColor: 'var(--bg-card)',
+                  borderColor: 'var(--border-color)',
+                }}
+              />
+            </div>
           </div>
 
           <div>
@@ -566,7 +710,7 @@ export const VolunteerDashboard: React.FC = () => {
               className="px-7 py-3.5 rounded-xl text-white font-extrabold text-base touch-target cursor-pointer"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Save Preferences
+              Save Profile
             </button>
             {profileSaved && (
               <span className="text-emerald-800 font-bold flex items-center gap-1.5">
