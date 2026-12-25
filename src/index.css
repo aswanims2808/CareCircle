@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #FAF7F2;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F2ECE1;
+  --text-primary: #1F2937;
+  --text-secondary: #4B5563;
+  --accent-primary: #0F5257;
+  --accent-primary-hover: #0B3D41;
+  --accent-cta: #D95D39;
+  --accent-cta-hover: #B84928;
+  --border-color: #E5DFD5;
+  --base-font-size: 18px;
+}
+
+/* Text Size Accessibility Modes */
+html[data-text-size="normal"] {
+  font-size: 18px;
+}
+
+html[data-text-size="large"] {
+  font-size: 21px;
+}
+
+html[data-text-size="xlarge"] {
+  font-size: 24px;
+}
+
+/* High Contrast Mode */
+html[data-high-contrast="true"] {
+  --bg-page: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F3F4F6;
+  --text-primary: #000000;
+  --text-secondary: #111827;
+  --accent-primary: #003D3D;
+  --accent-primary-hover: #002626;
+  --accent-cta: #A82E00;
+  --accent-cta-hover: #802300;
+  --border-color: #000000;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clear, unmistakable keyboard focus indicators */
+*:focus-visible {
+  outline: 3px solid #D95D39;
+  outline-offset: 3px;
+}
+
+html[data-high-contrast="true"] *:focus-visible {
+  outline: 4px solid #000000;
+  outline-offset: 3px;
+}
+
+/* Minimum 48px touch target helper */
+.touch-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Smooth, gentle transitions */
+.gentle-transition {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
